@@ -131,11 +131,13 @@ uint32_t Nav2Controller::computeVelocityCommands(
   std::string& message)
 {
   // MBF's executor will process callbacks automatically
+  // This function is called at controller_frequency (default 20Hz)
+  // Since Nav2 handles velocity commands internally, we just monitor status
   
   // Check if action is still active
   if (!action_active_) {
     message = "No active path following action";
-    RCLCPP_ERROR(node_->get_logger(), "%s", message.c_str());
+    RCLCPP_DEBUG(node_->get_logger(), "%s", message.c_str());
     return mbf_msgs::action::ExePath::Result::INTERNAL_ERROR;
   }
   
