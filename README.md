@@ -11,12 +11,9 @@ This allows you to use the MBF framework and interfaces while leveraging Nav2's 
 
 ## Features
 
-- **Map-less MBF implementation**: Unlike mesh_navigation which implements MBF for mesh maps, this package is map-agnostic and delegates to Nav2
-- **Nav2 Planner Plugin**: Wraps Nav2's planning action in an MBF AbstractPlanner interface
-- **Nav2 Controller Plugin**: Wraps Nav2's path following action in an MBF AbstractController interface
 - **Easy integration**: Simply configure MBF to use these plugins and point to your Nav2 action servers
 - **Leverage existing Nav2 infrastructure**: Use Nav2's well-tested planners and controllers
-- **MBF flexibility**: Benefit from MBF's map-agnostic architecture. Switch seemlesly between, e.g. Mesh-based and costmap navigation
+- **MBF flexibility**: Benefit from MBF's map-agnostic architecture. Switch seemlesly between, e.g. mesh-based and costmap navigation
 
 ## Dependencies
 
