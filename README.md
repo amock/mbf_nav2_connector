@@ -1,5 +1,5 @@
 > [!IMPORTANT]
-> This is a proof-of-concept project. It shows MBF's interfaces match with nav2 by simple forwarding actions for planning or control from MBF to nav2. In the section 'How to solve this properly' we describe how we are planning to integrate nav2 layered costmap into nav2 properly.
+> This is a proof-of-concept project. It shows MBF's interfaces match with nav2 by simple forwarding actions for planning or control from MBF to nav2. In the section 'How to solve this properly' we describe how we are planning to integrate nav2 layered costmap into MBF properly.
 
 # MBF Nav2 Connector
 
