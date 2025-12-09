@@ -71,10 +71,9 @@ install(DIRECTORY include/
   DESTINATION include
 )
 
-# Install plugin description files
+# Install plugin description file
 install(FILES
-  nav2_planner_plugin.xml
-  nav2_controller_plugin.xml
+  mbf_nav2_plugins.xml
   DESTINATION share/${PROJECT_NAME}
 )
 
@@ -85,8 +84,7 @@ install(DIRECTORY
   DESTINATION share/${PROJECT_NAME}
 )
 
-pluginlib_export_plugin_description_file(mbf_simple_core nav2_planner_plugin.xml)
-pluginlib_export_plugin_description_file(mbf_simple_core nav2_controller_plugin.xml)
+pluginlib_export_plugin_description_file(mbf_simple_core mbf_nav2_plugins.xml)
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)

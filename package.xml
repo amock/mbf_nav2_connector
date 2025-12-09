@@ -33,7 +33,6 @@
 
   <export>
     <build_type>ament_cmake</build_type>
-    <mbf_simple_core plugin="${prefix}/nav2_planner_plugin.xml" />
-    <mbf_simple_core plugin="${prefix}/nav2_controller_plugin.xml" />
+    <mbf_simple_core plugin="${prefix}/mbf_nav2_plugins.xml" />
   </export>
 </package>

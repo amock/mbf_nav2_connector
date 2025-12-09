@@ -1,9 +1,0 @@
-<library path="nav2_planner_plugin">
-  <class type="mbf_nav2_connector::Nav2Planner" base_class_type="mbf_simple_core::SimplePlanner">
-    <description>
-      Nav2 Planner Plugin for Move Base Flex.
-      This plugin forwards planning requests from MBF to Nav2's ComputePathToPose action server.
-      It provides a map-less interface by delegating all planning to Nav2's navigation stack.
-    </description>
-  </class>
-</library>
