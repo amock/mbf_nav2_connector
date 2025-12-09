@@ -3,7 +3,7 @@
 <package format="3">
   <name>mbf_nav2_connector</name>
   <version>0.1.0</version>
-  <description>A map-less implementation of Move Base Flex that forwards actions to Nav2</description>
+  <description>An implementation of Move Base Flex that forwards actions to Nav2</description>
   <maintainer email="user@todo.todo">User</maintainer>
   <license>BSD-3-Clause</license>
 
