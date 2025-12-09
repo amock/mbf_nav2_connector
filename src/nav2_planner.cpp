@@ -83,8 +83,8 @@ uint32_t Nav2Planner::makePlan(
   }
   
   // If planner supports tolerance, we could add it here
-  // For now, Nav2 doesn't have a direct tolerance parameter in ComputePathToPose
-  
+  // Nav2 doesn't have a direct tolerance parameter in ComputePathToPose
+
   // Reset state
   action_completed_ = false;
   action_succeeded_ = false;
@@ -217,7 +217,6 @@ void Nav2Planner::feedbackCallback(
   const std::shared_ptr<const ComputePathToPose::Feedback> feedback)
 {
   // Log feedback if needed
-  // Nav2 ComputePathToPose doesn't provide much feedback, but we can extend this
   RCLCPP_DEBUG(node_->get_logger(), "Received feedback from planner");
 }
 
