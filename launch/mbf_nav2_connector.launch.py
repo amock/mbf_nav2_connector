@@ -28,8 +28,8 @@ def generate_launch_description():
     )
     
     # MBF node with Nav2 connector plugins
-    move_base_flex = Node(
-        name='move_base_flex',
+    mbf_nav2 = Node(
+        name='mbf_nav2',
         package='mbf_simple_nav',
         executable='mbf_simple_nav_node',
         output='screen',
@@ -38,12 +38,12 @@ def generate_launch_description():
             {'use_sim_time': use_sim_time}
         ],
         remappings=[
-            ('/move_base_flex/cmd_vel', '/cmd_vel'),
+            ('/mbf_nav2/cmd_vel', '/cmd_vel'),
         ]
     )
     
     return LaunchDescription(
         launch_args + [
-            move_base_flex,
+            mbf_nav2,
         ]
     )

@@ -1,4 +1,4 @@
-move_base_flex:
+mbf_nav2:
   ros__parameters:
     # Robot frame (should match your TF tree: map -> odom -> base_footprint)
     robot_frame: "base_footprint"

@@ -1,3 +1,6 @@
+> [!IMPORTANT]
+> This is a proof-of-concept project. It shows MBF's interfaces match with nav2 by simple forwarding actions for planning or control from MBF to nav2. In the section 'How to solve this properly' we describe how we are planning to integrate nav2 layered costmap into nav2 properly.
+
 # MBF Nav2 Connector
 
 A map-less implementation of Move Base Flex (MBF) that forwards planning and control actions to Nav2.
@@ -34,74 +37,45 @@ source install/setup.bash
 
 ## Configuration
 
-### Example MBF Configuration
+
+
+## Usage
+
+### Prerequisites
+
+Make sure Nav2 navigation stack is running.
+
+### Configure MBF
 
 The package includes an example configuration in `config/mbf_nav2_connector.yaml`:
 
 ```yaml
-mbf_simple_nav:
+mbf_nav2:
   ros__parameters:
     planners: ["nav2_planner"]
     controllers: ["nav2_controller"]
     
+    # Nav2 Planner Plugin
     nav2_planner:
-      plugin: "mbf_nav2_connector::Nav2Planner"
-      planner_action_name: "compute_path_to_pose"
+      type: "mbf_nav2_connector::Nav2Planner"
+      nav2_planner_action: "compute_path_to_pose"
+      nav2_planner_name: "GridBased" # this is the connection to the actual plugin
       action_timeout: 30.0
     
+    # Nav2 Controller Plugin
     nav2_controller:
-      plugin: "mbf_nav2_connector::Nav2Controller"
-      controller_action_name: "follow_path"
+      type: "mbf_nav2_connector::Nav2Controller"
+      nav2_controller_action: "follow_path"
+      nav2_controller_name: "FollowPath" # this is the connection to the actual plugin
       action_timeout: 60.0
 ```
 
-### Plugin Parameters
+Make sure the nav2 actions and plugin names exist.
 
-**Nav2Planner:**
-- `planner_action_name` (string, default: "compute_path_to_pose"): Name of the Nav2 planner action server
-- `action_timeout` (double, default: 30.0): Timeout in seconds for planning requests
-
-**Nav2Controller:**
-- `controller_action_name` (string, default: "follow_path"): Name of the Nav2 controller action server
-- `action_timeout` (double, default: 60.0): Timeout in seconds for path following
-
-## Usage
-
-### Launch with MBF
+### Launch MBF Connector
 
 ```bash
 ros2 launch mbf_nav2_connector mbf_nav2_connector.launch.py
-```
-
-### Prerequisites
-
-Make sure Nav2 navigation stack is running with the following action servers:
-- `/compute_path_to_pose` - Nav2 planner action
-- `/follow_path` - Nav2 controller action
-
-You can verify they're available:
-```bash
-ros2 action list | grep compute_path_to_pose
-ros2 action list | grep follow_path
-```
-
-### Using MBF Actions
-
-Once launched, you can use standard MBF action interfaces:
-
-**Get a path:**
-```bash
-ros2 action send_goal /move_base_flex/get_path mbf_msgs/action/GetPath "{target_pose: {header: {frame_id: 'map'}, pose: {position: {x: 1.0, y: 2.0, z: 0.0}}}}"
-```
-
-**Execute a path:**
-```bash
-ros2 action send_goal /move_base_flex/exe_path mbf_msgs/action/ExePath "{path: ...}"
-```
-
-**Move to a goal:**
-```bash
-ros2 action send_goal /move_base_flex/move_base mbf_msgs/action/MoveBase "{target_pose: {header: {frame_id: 'map'}, pose: {position: {x: 1.0, y: 2.0, z: 0.0}}}}"
 ```
 
 ## Architecture
@@ -120,9 +94,8 @@ MBF Actions → Nav2Planner/Nav2Controller Plugins → Nav2 Action Servers
 ## Advantages
 
 - **Leverage existing Nav2 infrastructure**: Use Nav2's well-tested planners and controllers
-- **MBF flexibility**: Benefit from MBF's action-based architecture and recovery behaviors
+- **MBF flexibility**: Benefit from MBF's map-agnostic architecture. Switch seemlesly between, e.g. Mesh-based and costmap navigation
 - **Easy migration**: Switch between MBF and pure Nav2 by changing configuration
-- **Map-agnostic**: Works with any map representation supported by Nav2
 
 ## Limitations
 
@@ -131,14 +104,14 @@ MBF Actions → Nav2Planner/Nav2Controller Plugins → Nav2 Action Servers
 - Some Nav2-specific features might not map directly to MBF interfaces
 - The controller plugin returns zero velocities since Nav2 handles velocity commands internally
 
-## Contributing
+## How to solve this properly
 
-Contributions are welcome! Please open issues or pull requests.
+This repo simply connects MBF to Nav2 by forwarding action calls. This results in the limitations that were already known before starting this project. It is not intended to be the final solution, but rather a quickly developed proof of concept to demonstrate the potential compatibility between MBF and Nav2.
+Our actual goal is to implement `mbf_nav2` in a way that follows the concepts of [MeshNav](https://github.com/naturerobots/mesh_navigation):
 
-## License
+* Maintain the Nav2 costmap similarly to the MeshMap
+* Load the existing Nav2 plugins for planning and control
 
-BSD-3-Clause
+This approach would most closely mirror what MeshNav does and would provide full compatibility with Nav2 planners and controllers. Once this is completed, we will have identical interfaces for MeshNav and Nav2, enabling easier switching between maps, planner strategies, and controller strategies depending on the environment or overall [context](https://ieeexplore.ieee.org/abstract/document/10812052).
 
-## Author
-
-Created for bridging Move Base Flex and Nav2 navigation stacks.
+Contributions are welcome. If you are interested in helping implement this, feel free to reach out. It is possible that we are already working on it in the background.
