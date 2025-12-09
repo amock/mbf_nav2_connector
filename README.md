@@ -3,10 +3,6 @@
 
 # MBF Nav2 Connector
 
-A map-less implementation of Move Base Flex (MBF) that forwards planning and control actions to Nav2.
-
-## Overview
-
 This package provides a bridge between Move Base Flex and Nav2 navigation stack. Instead of implementing planners and controllers from scratch, it acts as a connector that forwards:
 - MBF planning requests to Nav2's `ComputePathToPose` action
 - MBF control requests to Nav2's `FollowPath` action
@@ -19,6 +15,8 @@ This allows you to use the MBF framework and interfaces while leveraging Nav2's 
 - **Nav2 Planner Plugin**: Wraps Nav2's planning action in an MBF AbstractPlanner interface
 - **Nav2 Controller Plugin**: Wraps Nav2's path following action in an MBF AbstractController interface
 - **Easy integration**: Simply configure MBF to use these plugins and point to your Nav2 action servers
+- **Leverage existing Nav2 infrastructure**: Use Nav2's well-tested planners and controllers
+- **MBF flexibility**: Benefit from MBF's map-agnostic architecture. Switch seemlesly between, e.g. Mesh-based and costmap navigation
 
 ## Dependencies
 
@@ -32,12 +30,8 @@ This allows you to use the MBF framework and interfaces while leveraging Nav2's 
 ```bash
 cd ~/mbf_nav2_ws
 colcon build --packages-select mbf_nav2_connector
-source install/setup.bash
+source install/local_setup.bash
 ```
-
-## Configuration
-
-
 
 ## Usage
 
@@ -90,12 +84,6 @@ MBF Actions → Nav2Planner/Nav2Controller Plugins → Nav2 Action Servers
 4. Nav2 processes the request using its configured planners/controllers
 5. Results are converted back and returned to MBF
 6. MBF returns the result to the original caller
-
-## Advantages
-
-- **Leverage existing Nav2 infrastructure**: Use Nav2's well-tested planners and controllers
-- **MBF flexibility**: Benefit from MBF's map-agnostic architecture. Switch seemlesly between, e.g. Mesh-based and costmap navigation
-- **Easy migration**: Switch between MBF and pure Nav2 by changing configuration
 
 ## Limitations
 
