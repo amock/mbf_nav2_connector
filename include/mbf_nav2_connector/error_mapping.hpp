@@ -39,7 +39,11 @@ public:
       default:                      return Mbf::FAILURE;
     }
   }
-  static std::string message(const Nav2& result) { return "Planning was aborted: " + result.error_msg; }
+  static std::string message(const Nav2& result)
+  {
+    const std::string text = "Planning was aborted (Nav2 error " + std::to_string(result.error_code) + ")";
+    return result.error_msg.empty() ? text : text + ": " + result.error_msg;  // often empty on Jazzy
+  }
 #else
   static uint32_t outcome(const Nav2&) { return Mbf::FAILURE; }
   static std::string message(const Nav2&) { return "Planning was aborted"; }
@@ -68,7 +72,11 @@ public:
       default:                            return Mbf::FAILURE;
     }
   }
-  static std::string message(const Nav2& result) { return "Path following was aborted: " + result.error_msg; }
+  static std::string message(const Nav2& result)
+  {
+    const std::string text = "Path following was aborted (Nav2 error " + std::to_string(result.error_code) + ")";
+    return result.error_msg.empty() ? text : text + ": " + result.error_msg;  // often empty on Jazzy
+  }
 #else
   static uint32_t outcome(const Nav2&) { return Mbf::FAILURE; }
   static std::string message(const Nav2&) { return "Path following was aborted"; }
