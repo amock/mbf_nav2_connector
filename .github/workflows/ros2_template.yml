@@ -1,0 +1,33 @@
+name: ros2_template
+
+on:
+  workflow_call:
+    inputs:
+      docker_base_image:
+        required: true
+        type: string
+      ros_distro:
+        required: true
+        type: string
+
+jobs:
+  colcon-build:
+    name: build
+    runs-on: ubuntu-latest
+
+    container:
+      image: ${{ inputs.docker_base_image }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build
+        uses: ros-tooling/action-ros-ci@v0.4
+        with:
+          package-name: mbf_nav2_connector
+          target-ros2-distro: ${{ inputs.ros_distro }}
+          vcs-repo-file-url: $GITHUB_WORKSPACE/source_dependencies.yaml
+          rosdep-check: true
+          no-symlink-install: true
+          skip-tests: true

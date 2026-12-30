@@ -30,6 +30,12 @@
   <depend>tf2_ros</depend>
   <depend>tf2_geometry_msgs</depend>
 
+  <!-- Launch file -->
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>mbf_simple_nav</exec_depend>
+
+  <test_depend>ament_lint_auto</test_depend>
+
   <export>
     <build_type>ament_cmake</build_type>
     <mbf_simple_core plugin="${prefix}/mbf_nav2_plugins.xml" />
