@@ -13,28 +13,41 @@ This allows you to use the MBF framework and interfaces while leveraging Nav2's 
 
 - **Easy integration**: Simply configure MBF to use these plugins and point to your Nav2 action servers
 - **Leverage existing Nav2 infrastructure**: Use Nav2's well-tested planners and controllers
-- **MBF flexibility**: Benefit from MBF's map-agnostic architecture. Switch seemlesly between, e.g. mesh-based and costmap navigation
+- **MBF flexibility**: Benefit from MBF's map-agnostic architecture. Switch seamlessly between, e.g., mesh-based and costmap navigation
+
+## Compatibility
+
+| ROS 2 | OS | Architecture | Build |
+|-------|----|--------------|-------|
+| Humble | Ubuntu 22.04 | x86\_64 | [![ros2-humble build](https://img.shields.io/github/check-runs/amock/mbf_nav2_connector/main?checkName=ros2-humble%20%2F%20build)](https://github.com/amock/mbf_nav2_connector/actions/workflows/ros2_humble.yml) |
+| Jazzy | Ubuntu 24.04 | x86\_64 | [![ros2-jazzy build](https://img.shields.io/github/check-runs/amock/mbf_nav2_connector/main?checkName=ros2-jazzy%20%2F%20build)](https://github.com/amock/mbf_nav2_connector/actions/workflows/ros2_jazzy.yml) |
+| Lyrical | Ubuntu 26.04 | x86\_64 | [![ros2-lyrical build](https://img.shields.io/github/check-runs/amock/mbf_nav2_connector/main?checkName=ros2-lyrical%20%2F%20build)](https://github.com/amock/mbf_nav2_connector/actions/workflows/ros2_lyrical.yml) |
 
 ## Dependencies
 
-- ROS 2 (tested on Humble, Jazzy and Lyrical)
-- Move Base Flex >= 1.3.0 (mbf_simple_core, mbf_msgs, mbf_utility)
+- ROS 2 (Humble, Jazzy or Lyrical)
+- Move Base Flex >= 1.3.0 (mbf_simple_core, mbf_simple_nav, mbf_msgs, mbf_utility)
 - Nav2 (nav2_msgs)
 - Standard ROS 2 packages (rclcpp, geometry_msgs, nav_msgs, tf2)
 
 ## Building
 
+The required version of Move Base Flex has to be built from source, see `source_dependencies.yaml`:
+
 ```bash
-cd ~/mbf_nav2_ws
-colcon build --packages-select mbf_nav2_connector
-source install/local_setup.bash
+mkdir -p ~/mbf_nav2_ws/src && cd ~/mbf_nav2_ws
+git clone https://github.com/amock/mbf_nav2_connector.git src/mbf_nav2_connector
+vcs import src < src/mbf_nav2_connector/source_dependencies.yaml
+rosdep install -y --ignore-src --from-paths $(colcon list -p --packages-up-to mbf_nav2_connector)
+colcon build --packages-up-to mbf_nav2_connector
+source install/setup.bash
 ```
 
 ## Usage
 
 ### Prerequisites
 
-Make sure Nav2 navigation stack is running.
+Make sure the Nav2 navigation stack is running. To use the plan refiner, set `robot_base_frame` of Nav2's `smoother_server` to a frame that exists on your robot. Otherwise the collision check fails.
 
 ### Configure MBF
 
@@ -72,13 +85,15 @@ mbf_nav2:
       action_timeout: 10.0
 ```
 
-Make sure the nav2 actions and plugin names exist.
+Make sure the Nav2 actions and plugin names exist, and that `robot_frame`, `global_frame` and `odom_topic` in the same file match your robot.
 
 ### Launch MBF Connector
 
 ```bash
-ros2 launch mbf_nav2_connector mbf_nav2_connector.launch.py
+ros2 launch mbf_nav2_connector mbf_nav2_connector.launch.py use_sim_time:=false
 ```
+
+In simulation, use `use_sim_time:=true` (default).
 
 ## Architecture
 
@@ -89,7 +104,7 @@ MBF Actions → Nav2Planner/Nav2PlanRefiner/Nav2Controller Plugins → Nav2 Acti
 1. MBF receives a navigation request (get_path, refine_path, exe_path, or move_base)
 2. MBF calls the configured planner/refiner/controller plugin
 3. The plugin converts the request and forwards it to Nav2's action servers
-4. Nav2 processes the request using its configured planners/controllers
+4. Nav2 processes the request using its configured planners/smoothers/controllers
 5. Results are converted back and returned to MBF
 6. MBF returns the result to the original caller
 
