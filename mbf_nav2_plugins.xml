@@ -17,3 +17,12 @@
     </description>
   </class>
 </library>
+
+<library path="nav2_plan_refiner_plugin">
+  <class type="mbf_nav2_connector::Nav2PlanRefiner" base_class_type="mbf_simple_core::SimplePlanRefiner">
+    <description>
+      Nav2 Plan Refiner Plugin for Move Base Flex.
+      This plugin forwards plan refinement requests from MBF to Nav2's SmoothPath action server.
+    </description>
+  </class>
+</library>

@@ -6,8 +6,10 @@
 
 #include "mbf_msgs/action/exe_path.hpp"
 #include "mbf_msgs/action/get_path.hpp"
+#include "mbf_msgs/action/refine_path.hpp"
 #include "nav2_msgs/action/compute_path_to_pose.hpp"
 #include "nav2_msgs/action/follow_path.hpp"
+#include "nav2_msgs/action/smooth_path.hpp"
 
 // MBF_NAV2_CONNECTOR_HAS_ERROR_CODES is set in the CMakeLists.txt. Nav2 on Humble does not report
 // error codes, so every error is a FAILURE there.
@@ -80,6 +82,28 @@ public:
 #else
   static uint32_t outcome(const Nav2&) { return Mbf::FAILURE; }
   static std::string message(const Nav2&) { return "Path following was aborted"; }
+#endif
+};
+
+/**
+ * @brief Translates errors of Nav2's SmoothPath action to MBF's RefinePath action
+ */
+class PlanRefinerErrorMapping
+{
+public:
+  using Nav2 = nav2_msgs::action::SmoothPath::Result;
+  using Mbf = mbf_msgs::action::RefinePath::Result;
+
+  // MBF has no codes that match the ones of Nav2, the message tells what happened
+  static uint32_t outcome(const Nav2&) { return Mbf::FAILURE; }
+#ifdef MBF_NAV2_CONNECTOR_HAS_ERROR_CODES
+  static std::string message(const Nav2& result)
+  {
+    const std::string text = "Smoothing was aborted (Nav2 error " + std::to_string(result.error_code) + ")";
+    return result.error_msg.empty() ? text : text + ": " + result.error_msg;  // often empty on Jazzy
+  }
+#else
+  static std::string message(const Nav2&) { return "Smoothing was aborted"; }
 #endif
 };
 

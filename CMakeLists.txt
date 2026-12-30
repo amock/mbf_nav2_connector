@@ -68,8 +68,18 @@ target_include_directories(nav2_controller_plugin PUBLIC
 )
 target_link_libraries(nav2_controller_plugin PUBLIC ${dependency_targets})
 
+# Nav2 Plan Refiner Plugin
+add_library(nav2_plan_refiner_plugin SHARED
+  src/nav2_plan_refiner.cpp
+)
+target_include_directories(nav2_plan_refiner_plugin PUBLIC
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+  $<INSTALL_INTERFACE:include>
+)
+target_link_libraries(nav2_plan_refiner_plugin PUBLIC ${dependency_targets})
+
 # Install libraries
-install(TARGETS nav2_planner_plugin nav2_controller_plugin
+install(TARGETS nav2_planner_plugin nav2_controller_plugin nav2_plan_refiner_plugin
   ARCHIVE DESTINATION lib
   LIBRARY DESTINATION lib
   RUNTIME DESTINATION bin
@@ -101,6 +111,6 @@ if(BUILD_TESTING)
 endif()
 
 ament_export_include_directories(include)
-ament_export_libraries(nav2_planner_plugin nav2_controller_plugin)
+ament_export_libraries(nav2_planner_plugin nav2_controller_plugin nav2_plan_refiner_plugin)
 ament_export_dependencies(${dependencies})
 ament_package()

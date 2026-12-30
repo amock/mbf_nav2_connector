@@ -6,6 +6,7 @@
 This package provides a bridge between Move Base Flex and Nav2 navigation stack. Instead of implementing planners and controllers from scratch, it acts as a connector that forwards:
 - MBF planning requests to Nav2's `ComputePathToPose` action
 - MBF control requests to Nav2's `FollowPath` action
+- MBF plan refinement requests to Nav2's `SmoothPath` action
 
 This allows you to use the MBF framework and interfaces while leveraging Nav2's navigation capabilities.
 
@@ -45,6 +46,8 @@ mbf_nav2:
   ros__parameters:
     planners: ["nav2_planner"]
     controllers: ["nav2_controller"]
+    plan_refiners: ["nav2_refiner"]
+    refiner_max_retries: 3
     
     # Nav2 Planner Plugin
     nav2_planner:
@@ -59,6 +62,15 @@ mbf_nav2:
       nav2_controller_action: "follow_path"
       nav2_controller_name: "FollowPath" # this is the connection to the actual plugin
       action_timeout: 60.0
+    
+    # Nav2 Plan Refiner Plugin
+    nav2_refiner:
+      type: "mbf_nav2_connector::Nav2PlanRefiner"
+      nav2_smoother_action: "smooth_path"
+      nav2_smoother_name: "simple_smoother" # this is the connection to the actual plugin
+      max_smoothing_duration: 2.0
+      check_for_collisions: true
+      action_timeout: 10.0
 ```
 
 Make sure the nav2 actions and plugin names exist.
@@ -72,11 +84,11 @@ ros2 launch mbf_nav2_connector mbf_nav2_connector.launch.py
 ## Architecture
 
 ```
-MBF Actions → Nav2Planner/Nav2Controller Plugins → Nav2 Action Servers
+MBF Actions → Nav2Planner/Nav2PlanRefiner/Nav2Controller Plugins → Nav2 Action Servers
 ```
 
-1. MBF receives a navigation request (get_path, exe_path, or move_base)
-2. MBF calls the configured planner/controller plugin
+1. MBF receives a navigation request (get_path, refine_path, exe_path, or move_base)
+2. MBF calls the configured planner/refiner/controller plugin
 3. The plugin converts the request and forwards it to Nav2's action servers
 4. Nav2 processes the request using its configured planners/controllers
 5. Results are converted back and returned to MBF
