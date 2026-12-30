@@ -1,19 +1,26 @@
 #ifndef MBF_NAV2_CONNECTOR__NAV2_CONTROLLER_HPP_
 #define MBF_NAV2_CONNECTOR__NAV2_CONTROLLER_HPP_
 
+#include <atomic>
 #include <memory>
+#include <mutex>
 #include <string>
 #include <vector>
 
 #include "rclcpp/rclcpp.hpp"
 #include "rclcpp_action/rclcpp_action.hpp"
-#include "mbf_simple_core/simple_controller.h"
+#include "mbf_simple_core/simple_controller.hpp"
 #include "mbf_msgs/action/exe_path.hpp"
 #include "nav2_msgs/action/follow_path.hpp"
 #include "geometry_msgs/msg/pose_stamped.hpp"
 #include "geometry_msgs/msg/twist_stamped.hpp"
 #include "nav_msgs/msg/path.hpp"
 #include "tf2_ros/buffer.h"
+
+// Newer Nav2 versions (Lyrical) moved the FollowPath feedback into nav2_msgs/TrackingFeedback
+#if __has_include("nav2_msgs/msg/tracking_feedback.hpp")
+#define MBF_NAV2_CONNECTOR_HAS_TRACKING_FEEDBACK
+#endif
 
 namespace mbf_nav2_connector
 {
@@ -107,10 +114,14 @@ private:
   std::string name_;
   
   // Action state
-  GoalHandleFollowPath::SharedPtr goal_handle_;
+  std::mutex goal_mutex_;  // protects goal_handle_ and cancel_requested_
+  GoalHandleFollowPath::SharedPtr goal_handle_;  // null until Nav2 accepted the current goal
+  bool cancel_requested_{false};
   std::atomic<bool> action_active_{false};
   std::atomic<bool> action_completed_{false};
   std::atomic<bool> action_succeeded_{false};
+  // written before action_completed_ is set, read afterwards
+  uint32_t result_outcome_{0};
   std::string result_message_;
   
   // Feedback state
@@ -122,7 +133,6 @@ private:
   std::string nav2_controller_action_;
   std::string nav2_controller_name_;
   double action_timeout_;
-  bool goal_reached_{false};
 };
 
 }  // namespace mbf_nav2_connector

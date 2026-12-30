@@ -13,6 +13,9 @@ mbf_nav2:
     planner_patience: 5.0
     planner_max_retries: 3
     
+    # Plan refiner configuration (the default of MBF is to retry forever)
+    refiner_max_retries: 3
+    
     # Controller configuration
     controller_frequency: 20.0
     controller_patience: 15.0
@@ -29,6 +32,7 @@ mbf_nav2:
     # Plugin configuration
     planners: ["nav2_planner"]
     controllers: ["nav2_controller"]
+    plan_refiners: ["nav2_refiner"]
     
     # Nav2 Planner Plugin
     nav2_planner:
@@ -43,3 +47,12 @@ mbf_nav2:
       nav2_controller_action: "follow_path"
       nav2_controller_name: "FollowPath"
       action_timeout: 60.0
+    
+    # Nav2 Plan Refiner Plugin
+    nav2_refiner:
+      type: "mbf_nav2_connector::Nav2PlanRefiner"
+      nav2_smoother_action: "smooth_path"
+      nav2_smoother_name: "simple_smoother"
+      max_smoothing_duration: 2.0
+      check_for_collisions: true
+      action_timeout: 10.0

@@ -1,13 +1,15 @@
 #ifndef MBF_NAV2_CONNECTOR__NAV2_PLANNER_HPP_
 #define MBF_NAV2_CONNECTOR__NAV2_PLANNER_HPP_
 
+#include <atomic>
 #include <memory>
+#include <mutex>
 #include <string>
 #include <vector>
 
 #include "rclcpp/rclcpp.hpp"
 #include "rclcpp_action/rclcpp_action.hpp"
-#include "mbf_simple_core/simple_planner.h"
+#include "mbf_simple_core/simple_planner.hpp"
 #include "mbf_msgs/action/get_path.hpp"
 #include "nav2_msgs/action/compute_path_to_pose.hpp"
 #include "geometry_msgs/msg/pose_stamped.hpp"
@@ -93,10 +95,13 @@ private:
   std::string name_;
   
   // Action state
-  GoalHandleComputePath::SharedPtr goal_handle_;
+  std::mutex goal_mutex_;  // protects goal_handle_
+  GoalHandleComputePath::SharedPtr goal_handle_;  // null until Nav2 accepted the current goal
   std::atomic<bool> action_completed_{false};
   std::atomic<bool> action_succeeded_{false};
+  // written before action_completed_ is set, read afterwards
   nav_msgs::msg::Path result_path_;
+  uint32_t result_outcome_{0};
   std::string result_message_;
   
   // Parameters
