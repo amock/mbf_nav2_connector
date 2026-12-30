@@ -4,7 +4,7 @@
   <name>mbf_nav2_connector</name>
   <version>0.1.0</version>
   <description>An implementation of Move Base Flex that forwards actions to Nav2</description>
-  <maintainer email="user@todo.todo">User</maintainer>
+  <maintainer email="alexander.mock@naturerobots.com">Alexander Mock</maintainer>
   <license>BSD-3-Clause</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
