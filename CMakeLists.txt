@@ -14,7 +14,6 @@ find_package(mbf_simple_core REQUIRED)
 find_package(mbf_utility REQUIRED)
 find_package(mbf_msgs REQUIRED)
 find_package(nav2_msgs REQUIRED)
-find_package(nav2_core REQUIRED)
 find_package(nav_msgs REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(std_msgs REQUIRED)
@@ -30,7 +29,6 @@ set(dependencies
   mbf_utility
   mbf_msgs
   nav2_msgs
-  nav2_core
   nav_msgs
   geometry_msgs
   std_msgs
@@ -38,6 +36,17 @@ set(dependencies
   tf2_ros
   tf2_geometry_msgs
 )
+
+# ament_target_dependencies() does not exist anymore on Lyrical
+set(dependency_targets)
+foreach(dep IN LISTS dependencies)
+  list(APPEND dependency_targets ${${dep}_TARGETS})
+endforeach()
+
+# Nav2 results have an error_code and error_msg since Jazzy
+if(nav2_msgs_VERSION VERSION_GREATER_EQUAL "1.3.0")
+  add_compile_definitions(MBF_NAV2_CONNECTOR_HAS_ERROR_CODES)
+endif()
 
 # Nav2 Planner Plugin
 add_library(nav2_planner_plugin SHARED
@@ -47,7 +56,7 @@ target_include_directories(nav2_planner_plugin PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>
 )
-ament_target_dependencies(nav2_planner_plugin ${dependencies})
+target_link_libraries(nav2_planner_plugin PUBLIC ${dependency_targets})
 
 # Nav2 Controller Plugin
 add_library(nav2_controller_plugin SHARED
@@ -57,7 +66,7 @@ target_include_directories(nav2_controller_plugin PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>
 )
-ament_target_dependencies(nav2_controller_plugin ${dependencies})
+target_link_libraries(nav2_controller_plugin PUBLIC ${dependency_targets})
 
 # Install libraries
 install(TARGETS nav2_planner_plugin nav2_controller_plugin

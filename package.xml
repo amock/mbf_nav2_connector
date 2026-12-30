@@ -21,7 +21,6 @@
   
   <!-- Nav2 dependencies -->
   <depend>nav2_msgs</depend>
-  <depend>nav2_core</depend>
   <depend>nav_msgs</depend>
   
   <!-- Message dependencies -->

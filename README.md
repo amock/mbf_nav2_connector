@@ -17,9 +17,9 @@ This allows you to use the MBF framework and interfaces while leveraging Nav2's 
 
 ## Dependencies
 
-- ROS 2 (tested on Humble/Iron)
+- ROS 2 (tested on Humble, Jazzy and Lyrical)
 - Move Base Flex (mbf_abstract_core, mbf_msgs, mbf_utility)
-- Nav2 (nav2_msgs, nav2_core)
+- Nav2 (nav2_msgs)
 - Standard ROS 2 packages (rclcpp, geometry_msgs, nav_msgs, tf2)
 
 ## Building

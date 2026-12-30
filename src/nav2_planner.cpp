@@ -1,4 +1,5 @@
 #include "mbf_nav2_connector/nav2_planner.hpp"
+#include "mbf_nav2_connector/error_mapping.hpp"
 #include <pluginlib/class_list_macros.hpp>
 #include <chrono>
 
@@ -85,12 +86,13 @@ uint32_t Nav2Planner::makePlan(
   // If planner supports tolerance, we could add it here
   // Nav2 doesn't have a direct tolerance parameter in ComputePathToPose
 
-  // Reset state
-  action_completed_ = false;
-  action_succeeded_ = false;
-  result_path_ = nav_msgs::msg::Path();
-  result_message_ = "";
-  goal_handle_ = nullptr;
+  // Reset state. Without goal_handle_, late results of previous goals are ignored
+  {
+    std::lock_guard<std::mutex> lock(goal_mutex_);
+    goal_handle_ = nullptr;
+    action_completed_ = false;
+    action_succeeded_ = false;
+  }
   
   // Send goal
   auto send_goal_options = rclcpp_action::Client<ComputePathToPose>::SendGoalOptions();
@@ -115,10 +117,7 @@ uint32_t Nav2Planner::makePlan(
   }
   
   RCLCPP_INFO(node_->get_logger(), "[makePlan] Getting goal handle from future");
-  goal_handle_ = goal_handle_future.get();
-  RCLCPP_INFO(node_->get_logger(), "[makePlan] Got goal handle, checking if valid");
-  
-  if (!goal_handle_) {
+  if (!goal_handle_future.get()) {
     message = "Goal was rejected by server";
     RCLCPP_ERROR(node_->get_logger(), "%s", message.c_str());
     return mbf_msgs::action::GetPath::Result::FAILURE;
@@ -144,9 +143,8 @@ uint32_t Nav2Planner::makePlan(
   }
   
   if (!action_succeeded_) {
-    message = result_message_.empty() ? "Planning failed" : result_message_;
-    RCLCPP_ERROR(node_->get_logger(), "Planning failed: %s", message.c_str());
-    return mbf_msgs::action::GetPath::Result::FAILURE;
+    message = result_message_;
+    return result_outcome_;
   }
   
   // Convert path to plan
@@ -182,18 +180,20 @@ uint32_t Nav2Planner::makePlan(
 
 bool Nav2Planner::cancel()
 {
-  if (goal_handle_) {
+  GoalHandleComputePath::SharedPtr goal_handle;
+  {
+    std::lock_guard<std::mutex> lock(goal_mutex_);
+    goal_handle = goal_handle_;
+  }
+  
+  if (goal_handle && !action_completed_) {
     RCLCPP_INFO(node_->get_logger(), "Canceling planning action");
-    auto cancel_future = action_client_->async_cancel_goal(goal_handle_);
-    
-    if (cancel_future.wait_for(2s) == std::future_status::ready)
-    {
-      RCLCPP_INFO(node_->get_logger(), "Planning action canceled successfully");
-      return true;
-    }
-    else {
-      RCLCPP_WARN(node_->get_logger(), "Failed to cancel planning action");
-      return false;
+    try {
+      // Do not wait for the response: MBF calls this from the executor thread that has to process it.
+      // makePlan returns once Nav2 has canceled the goal.
+      action_client_->async_cancel_goal(goal_handle);
+    } catch (const rclcpp_action::exceptions::UnknownGoalHandleError&) {
+      // goal finished in the meantime
     }
   }
   return true;
@@ -203,10 +203,8 @@ void Nav2Planner::goalResponseCallback(const GoalHandleComputePath::SharedPtr& g
 {
   if (!goal_handle) {
     RCLCPP_ERROR(node_->get_logger(), "Goal was rejected by server");
-    action_completed_ = true;
-    action_succeeded_ = false;
-    result_message_ = "Goal rejected by action server";
   } else {
+    std::lock_guard<std::mutex> lock(goal_mutex_);
     goal_handle_ = goal_handle;
     RCLCPP_INFO(node_->get_logger(), "Goal accepted by server");
   }
@@ -222,35 +220,34 @@ void Nav2Planner::feedbackCallback(
 
 void Nav2Planner::resultCallback(const GoalHandleComputePath::WrappedResult& result)
 {
-  action_completed_ = true;
+  std::lock_guard<std::mutex> lock(goal_mutex_);
+  if (!goal_handle_ || goal_handle_->get_goal_id() != result.goal_id) {
+    RCLCPP_DEBUG(node_->get_logger(), "Ignoring result of an old planning action");
+    return;
+  }
   
   switch (result.code) {
     case rclcpp_action::ResultCode::SUCCEEDED:
       action_succeeded_ = true;
       result_path_ = result.result->path;
-      result_message_ = "Planning succeeded";
       RCLCPP_INFO(node_->get_logger(), "Planning succeeded with %zu poses", 
                   result_path_.poses.size());
       break;
       
-    case rclcpp_action::ResultCode::ABORTED:
-      action_succeeded_ = false;
-      result_message_ = "Planning was aborted";
-      RCLCPP_ERROR(node_->get_logger(), "%s", result_message_.c_str());
-      break;
-      
     case rclcpp_action::ResultCode::CANCELED:
-      action_succeeded_ = false;
+      result_outcome_ = mbf_msgs::action::GetPath::Result::CANCELED;
       result_message_ = "Planning was canceled";
       RCLCPP_WARN(node_->get_logger(), "%s", result_message_.c_str());
       break;
       
     default:
-      action_succeeded_ = false;
-      result_message_ = "Unknown result code";
+      result_outcome_ = PlannerErrorMapping::outcome(*result.result);
+      result_message_ = PlannerErrorMapping::message(*result.result);
       RCLCPP_ERROR(node_->get_logger(), "%s", result_message_.c_str());
       break;
   }
+  
+  action_completed_ = true;  // last, as it tells makePlan that the result can be read
 }
 
 }  // namespace mbf_nav2_connector

@@ -37,9 +37,8 @@ def generate_launch_description():
             mbf_nav2_config,
             {'use_sim_time': use_sim_time}
         ],
-        remappings=[
-            ('/mbf_nav2/cmd_vel', '/cmd_vel'),
-        ]
+        # Do not remap ~/cmd_vel to /cmd_vel: Nav2 commands the robot itself, MBF only publishes
+        # zero velocities here. Both use TwistStamped on Lyrical, so the zeros would stop the robot.
     )
     
     return LaunchDescription(
