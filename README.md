@@ -1,6 +1,3 @@
-> [!IMPORTANT]
-> This is a proof-of-concept project. It shows MBF's interfaces match with nav2 by simple forwarding actions for planning or control from MBF to nav2. In the section 'How to solve this properly' we describe how we are planning to integrate nav2 layered costmap into MBF properly.
-
 # MBF Nav2 Connector
 
 This package provides a bridge between Move Base Flex and Nav2 navigation stack. Instead of implementing planners and controllers from scratch, it acts as a connector that forwards:
@@ -9,6 +6,8 @@ This package provides a bridge between Move Base Flex and Nav2 navigation stack.
 - MBF plan refinement requests to Nav2's `SmoothPath` action
 
 This allows you to use the MBF framework and interfaces while leveraging Nav2's navigation capabilities.
+
+<img width="1281" height="591" alt="image" src="https://github.com/user-attachments/assets/2364e224-7cd0-451e-a396-295489aea58b" />
 
 ## Features
 
